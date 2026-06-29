@@ -24,7 +24,7 @@ import urllib
 import warnings
 from collections import OrderedDict
 from collections.abc import Iterable, Iterator
-from functools import cache, wraps
+from functools import lru_cache, wraps
 from io import BufferedReader
 from numbers import Number
 from typing import (
@@ -194,7 +194,7 @@ def translate_resource_args(func: Callable):
     def wrapper(*args: Any, **kwargs: Any) -> Any:
         arg_list = []
         for arg in args:
-            if isinstance(arg, Issue | Project):
+            if isinstance(arg, (Issue, Project)):
                 arg_list.append(arg.key)
             elif isinstance(arg, IssueLinkType):
                 arg_list.append(arg.name)
@@ -1894,7 +1894,7 @@ class JIRA:
         p = data["fields"]["project"]
 
         project_id = None
-        if isinstance(p, str | int):
+        if isinstance(p, (str, int)):
             project_id = self.project(str(p)).id
             data["fields"]["project"] = {"id": project_id}
 
@@ -1941,7 +1941,7 @@ class JIRA:
             p = issue_data["fields"]["project"]
 
             project_id = None
-            if isinstance(p, str | int):
+            if isinstance(p, (str, int)):
                 project_id = self.project(str(p)).id
                 issue_data["fields"]["project"] = {"id": project_id}
 
@@ -4870,7 +4870,7 @@ class JIRA:
         """
         epoch_time = int(time.time() * 1000)
         if self._is_cloud:
-            url = self.server_url + f"/rest/obm/1.0/getprogress?_={epoch_time:i}"
+            url = self.server_url + "/rest/obm/1.0/getprogress?_=%i" % epoch_time
         else:
             self.log.warning("This functionality is not available in Server version")
             return None
@@ -5015,7 +5015,7 @@ class JIRA:
             data=payload,
         )
 
-    @cache
+    @lru_cache
     def templates(self) -> dict:
         url = self.server_url + "/rest/project-templates/latest/templates"
 
@@ -5030,7 +5030,7 @@ class JIRA:
         # pprint(templates.keys())
         return templates
 
-    @cache
+    @lru_cache
     def permissionschemes(self):
         url = self._get_url("permissionscheme")
 
@@ -5039,7 +5039,7 @@ class JIRA:
 
         return data["permissionSchemes"]
 
-    @cache
+    @lru_cache
     def issue_type_schemes(self) -> list[IssueTypeScheme]:
         """Get all issue type schemes defined (Admin required).
 
@@ -5053,7 +5053,7 @@ class JIRA:
 
         return data["schemes"]
 
-    @cache
+    @lru_cache
     def issuesecurityschemes(self):
         url = self._get_url("issuesecurityschemes")
 
@@ -5062,7 +5062,7 @@ class JIRA:
 
         return data["issueSecuritySchemes"]
 
-    @cache
+    @lru_cache
     def projectcategories(self):
         url = self._get_url("projectCategory")
 
@@ -5071,7 +5071,7 @@ class JIRA:
 
         return data
 
-    @cache
+    @lru_cache
     def avatars(self, entity="project"):
         url = self._get_url(f"avatar/{entity}/system")
 
@@ -5080,7 +5080,7 @@ class JIRA:
 
         return data["system"]
 
-    @cache
+    @lru_cache
     def notificationschemes(self):
         # TODO(ssbarnea): implement pagination support
         url = self._get_url("notificationscheme")
@@ -5089,7 +5089,7 @@ class JIRA:
         data: dict[str, Any] = json_loads(r)
         return data["values"]
 
-    @cache
+    @lru_cache
     def screens(self):
         # TODO(ssbarnea): implement pagination support
         url = self._get_url("screens")
@@ -5098,7 +5098,7 @@ class JIRA:
         data: dict[str, Any] = json_loads(r)
         return data["values"]
 
-    @cache
+    @lru_cache
     def workflowscheme(self):
         # TODO(ssbarnea): implement pagination support
         url = self._get_url("workflowschemes")
@@ -5107,7 +5107,7 @@ class JIRA:
         data = json_loads(r)
         return data  # ['values']
 
-    @cache
+    @lru_cache
     def workflows(self):
         # TODO(ssbarnea): implement pagination support
         url = self._get_url("workflow")
